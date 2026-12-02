@@ -1,0 +1,35 @@
+name: Enterprise MFT DevSecOps CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Lint MFT Processor Script (ShellCheck)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
+          shellcheck -x scripts/mft_processor.sh
+
+      - name: Build Immutable Hardened MFT Container Image
+        run: |
+          docker build -t globalretail-mft:ci .
+
+      - name: Verify Baked Cryptographic & Event Tooling in Image
+        run: |
+          docker run --rm --entrypoint /bin/sh globalretail-mft:ci -c "gpg --version && bash --version && uuidgen"
+
+      - name: Secret-Leakage Audit
+        run: |
+          if find . -name "*.key" -o -name "id_ed25519" | grep -q .; then
+            echo "CRITICAL: Private key detected in repository!"
+            exit 1
+          fi
+          echo "PASS: Zero private keys in repository."

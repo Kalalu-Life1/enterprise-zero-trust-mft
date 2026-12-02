@@ -7,7 +7,8 @@ AUDIT_LOG="/var/lib/sftpgo/logs/mft_audit.jsonl"
 EXPECTED_SIGNER_FPR="ECC273CC31C9A02A692EBC3E4E9DA5D7A4D63576"
 
 if [[ -z "$UPLOADED_FILE" || ! -f "$UPLOADED_FILE" ]]; then
-    echo "{\"timestamp\":\"$(date -u +"%Y-%m-%dT%H:%M:%SZ")\",\"status\":\"ENV_ERROR\",\"detail\":\"Missing file path arg1='$UPLOADED_FILE'\"}" >> "$AUDIT_LOG"
+    NOW_UTC=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+    echo "{\"timestamp\":\"$NOW_UTC\",\"status\":\"ENV_ERROR\",\"detail\":\"Missing file path arg1='$UPLOADED_FILE'\"}" >> "$AUDIT_LOG"
     exit 1
 fi
 
@@ -26,7 +27,10 @@ log_event() {
     local status="$1"
     local message="$2"
     local sha256="${3:-NONE}"
-    local entry="{\"timestamp\":\"$(date -u +"%Y-%m-%dT%H:%M:%SZ")\",\"correlation_id\":\"$CORRELATION_ID\",\"partner\":\"$PARTNER_USER\",\"file\":\"$FILENAME\",\"status\":\"$status\",\"sha256\":\"$sha256\",\"detail\":\"$message\"}"
+    local ts
+    local entry
+    ts=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+    entry="{\"timestamp\":\"$ts\",\"correlation_id\":\"$CORRELATION_ID\",\"partner\":\"$PARTNER_USER\",\"file\":\"$FILENAME\",\"status\":\"$status\",\"sha256\":\"$sha256\",\"detail\":\"$message\"}"
     echo "$entry" >> "$AUDIT_LOG"
 }
 
@@ -50,9 +54,13 @@ if gpg --batch --yes --trust-model always --status-file "$GPG_STATUS" --output "
         # 3. Generate Closed-Loop EDI 997 Functional Acknowledgment & Encrypt for Partner Pickup
         ACK_RAW="/tmp/ACK997_$BASE_NAME"
         ACK_PGP="$OUTBOUND_DIR/ACK997_${BASE_NAME}.pgp"
+        EDI_DATE=$(date -u +%y%m%d)
+        EDI_LONG_DATE=$(date -u +%Y%m%d)
+        EDI_TIME=$(date -u +%H%M)
+
         cat << ACK_EOF > "$ACK_RAW"
-ISA*00*          *00*          *ZZ*GLOBALRETAIL   *ZZ*ACMEMFG        *$(date -u +%y%m%d)*$(date -u +%H%M)*U*00401*000000997*0*P*>~
-GS*FA*GLOBALRETAIL*ACMEMFG*$(date -u +%Y%m%d)*$(date -u +%H%M)*997*X*004010~
+ISA*00*          *00*          *ZZ*GLOBALRETAIL   *ZZ*ACMEMFG        *${EDI_DATE}*${EDI_TIME}*U*00401*000000997*0*P*>~
+GS*FA*GLOBALRETAIL*ACMEMFG*${EDI_LONG_DATE}*${EDI_TIME}*997*X*004010~
 ST*997*0001~
 AK1*PO*101~
 AK9*A*1*1*1~

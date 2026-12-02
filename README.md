@@ -1,3 +1,5 @@
+[![Enterprise MFT DevSecOps CI](https://github.com)](https://github.com)
+
 # Enterprise Zero-Trust Managed File Transfer (MFT) Platform
 
 A production-grade, bidirectional B2B Managed File Transfer (MFT) gateway built with **SFTPGo v2.7**, **Post-Quantum Hybrid SSH (`mlkem768x25519-sha256`)**, **4096-bit OpenPGP Non-Repudiation**, and **SIEM-ready JSONL Observability**.

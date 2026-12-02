@@ -1,0 +1,14 @@
+# Private Keys & Cryptographic Keyrings (NEVER COMMIT)
+keys/
+host-keys/
+db/
+sftp-data/
+erp-staging/
+quarantine/
+logs/
+qa-payloads/
+internal-sap-inbox/
+*.pem
+*.key
+*.asc
+*.pgp

@@ -1,0 +1,28 @@
+services:
+  mft-gateway:
+    build: .
+    image: globalretail-mft:1.1
+    container_name: enterprise-mft-gateway
+    ports:
+      - "2022:2022"
+      - "8080:8080"
+    environment:
+      - SFTPGO_SFTPD__BINDINGS__0__PORT=2022
+      - SFTPGO_SFTPD__HOST_KEYS__0=/var/lib/sftpgo/host-keys/id_ed25519
+      - SFTPGO_SFTPD__HOST_KEYS__1=/var/lib/sftpgo/host-keys/id_rsa
+      - SFTPGO_SFTPD__HOST_KEYS__2=/var/lib/sftpgo/host-keys/id_ecdsa
+      - SFTPGO_DATA_PROVIDER__NAME=/var/lib/sftpgo/db/sftpgo.db
+      - SFTPGO_DEFAULT_ADMIN_USERNAME=mft_admin
+      - SFTPGO_DEFAULT_ADMIN_PASSWORD=ProdSecurePassword2026!
+      - SFTPGO_DATA_PROVIDER__CREATE_DEFAULT_ADMIN=true
+      - SFTPGO_COMMON__EVENT_MANAGER__ENABLED_COMMANDS=/var/lib/sftpgo/scripts/mft_processor.sh
+    volumes:
+      - ./sftp-data:/srv/sftpgo/data
+      - ./erp-staging:/var/lib/sftpgo/erp-staging
+      - ./quarantine:/var/lib/sftpgo/quarantine
+      - ./keys:/var/lib/sftpgo/keys
+      - ./scripts:/var/lib/sftpgo/scripts
+      - ./logs:/var/lib/sftpgo/logs
+      - ./host-keys:/var/lib/sftpgo/host-keys
+      - ./db:/var/lib/sftpgo/db
+    restart: unless-stopped

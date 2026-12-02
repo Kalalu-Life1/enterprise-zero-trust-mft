@@ -1,4 +1,4 @@
-[![Enterprise MFT DevSecOps CI](https://github.com)](https://github.com)
+[![Enterprise MFT DevSecOps CI](https://github.com/Kalalu-Life1/enterprise-zero-trust-mft/actions/workflows/mft-ci.yml/badge.svg)](https://github.com/Kalalu-Life1/enterprise-zero-trust-mft/actions/workflows/mft-ci.yml)
 
 # Enterprise Zero-Trust Managed File Transfer (MFT) Platform
 
